@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b1f">
+<title>망돌의 프로듀서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="locked">
+
+<!-- 입장: 응원봉 바다 → 5·6·7·8 → 막이 열린다 -->
+<div id="gate">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
+  <button id="enter" type="button" autofocus>
+    <span class="pass" data-t="입장.딱지"></span>
+    <span class="say" data-t="입장.문구"></span>
+    <span class="hint" data-t="입장.안내"></span>
+  </button>
+  <div id="count" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <button id="skip" type="button">건너뛰기</button>
+</div>
+
+<div id="bar" aria-hidden="true"></div>
+<div id="cursor" aria-hidden="true"></div>
+
+<header id="nav">
+  <a class="logo" href="#top"><i></i><span data-ent></span></a>
+  <nav>
+    <a href="#artist">ARTIST</a><a href="#bobble">MESSAGE</a><a href="#instar">PHOTO</a>
+    <a href="#fancam">FANCAM</a><a href="#people">PEOPLE</a><a href="#desk">DESK</a>
+  </nav>
+  <a class="go" data-crack>출근하기</a>
+</header>
+
+<main id="top">
+  <!-- 무대 -->
+  <section id="hero">
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="strips"></div>
+    <div class="rail top" aria-hidden="true"><div></div></div>
+    <div class="rail bottom" aria-hidden="true"><div></div></div>
+    <div class="headline">
+      <p class="over"><span data-ent></span> ENTERTAINMENT PRESENTS</p>
+      <h1 id="title"></h1>
+      <p class="lead" data-t="한줄"></p>
+      <form id="naming" autocomplete="off">
+        <label for="ent">엔터 이름은 사장님이 짓습니다</label>
+        <div><input id="ent" maxlength="12" placeholder="엔터 이름"><button type="submit">간판 달기</button></div>
+      </form>
+    </div>
+    <div class="scroll" aria-hidden="true">SCROLL</div>
+  </section>
+
+  <!-- 성적표 -->
+  <section id="report">
+    <p class="label">◈ ʀᴇᴘᴏʀᴛ ─ 지금까지의 성적</p>
+    <ul class="nums"></ul>
+    <div class="stamp" aria-hidden="true"></div>
+  </section>
+
+  <!-- 아티스트 -->
+  <section id="artist" class="sec light">
+    <div class="ghost" data-par="-1" aria-hidden="true">ARTIST ARTIST ARTIST</div>
+    <header class="head">
+      <p class="kick">01 — ARTIST</p>
+      <h2 class="split">넷은 아직, 이름이 없다</h2>
+      <div class="switch" role="group" aria-label="차림 바꾸기">
+        <button type="button" data-wear="off" aria-pressed="true">OFF STAGE</button>
+        <button type="button" data-wear="on" aria-pressed="false">ON STAGE</button><i></i>
+      </div>
+    </header>
+    <div class="cards"></div>
+  </section>
+
+  <!-- 유료 메시지 -->
+  <section id="bobble" class="sec">
+    <div class="floaters" aria-hidden="true"></div>
+    <div class="ghost" data-par="1" aria-hidden="true">MESSAGE MESSAGE</div>
+    <div class="wrap">
+      <header class="head">
+        <p class="kick">02 — PRIVATE MESSAGE</p>
+        <h2 class="split">답장은 못 해도, 읽씹은 안 합니다</h2>
+        <p class="note">구독자에게만 도착하는 넷의 메시지. 누가 무엇을 보낼지는 사장님이 정하지 못합니다.</p>
+        <div class="pick"></div>
+      </header>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="top"><span class="brand"></span><b class="who"></b><em></em></div>
+        <div class="chat" aria-live="polite"></div>
+        <div class="input"><span>답장은 사장님만 볼 수 있어요</span><i>➤</i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 사진 SNS -->
+  <section id="instar" class="sec light">
+    <div class="ghost" data-par="-1" aria-hidden="true">PHOTO PHOTO PHOTO</div>
+    <header class="head">
+      <p class="kick">03 — OFFICIAL PHOTO</p>
+      <h2 class="split">좋아요는 아직, 두 자리</h2>
+    </header>
+    <div class="ig">
+      <div class="igbar"><span class="brand"></span><i>♡</i><i>✈</i></div>
+      <div class="prof">
+        <div class="ring"><img alt=""></div>
+        <div>
+          <b class="handle"></b>
+          <ul class="cnt"></ul>
+          <p class="bio"></p>
+        </div>
+      </div>
+      <div class="stories"></div>
+      <div class="grid"></div>
+    </div>
+  </section>
+
+  <!-- 직캠 -->
+  <section id="fancam" class="sec">
+    <div class="ghost" data-par="1" aria-hidden="true">FANCAM FANCAM</div>
+    <header class="head">
+      <p class="kick">04 — FANCAM</p>
+      <h2 class="split">역주행의 씨앗은 직캠 하나</h2>
+    </header>
+    <div class="tube">
+      <div class="player">
+        <div class="screen"><img alt=""><span class="rec">● REC</span><span class="q">4K</span>
+          <div class="ctrl"><i class="play"></i><div class="prog"><b></b></div><span class="len"></span></div>
+        </div>
+        <h3></h3>
+        <p class="meta"><span class="brand"></span><b class="views"></b><span>홈마 1명 촬영</span></p>
+      </div>
+      <aside>
+        <ul class="list"></ul>
+        <div class="cmts"><p>댓글</p><ul></ul></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 사람들 -->
+  <section id="people" class="sec light">
+    <div class="ghost" data-par="-1" aria-hidden="true">PEOPLE PEOPLE PEOPLE</div>
+    <header class="head">
+      <p class="kick">05 — PEOPLE</p>
+      <h2 class="split">위에 있는 사람들</h2>
+    </header>
+    <div class="row"></div>
+  </section>
+
+  <!-- 사장의 책상 -->
+  <section id="desk" class="sec">
+    <header class="head">
+      <p class="kick">06 — PRODUCER'S DESK</p>
+      <h2 class="split">직원은 사장님 혼자입니다</h2>
+    </header>
+    <ol class="ladder"></ol>
+    <div class="work" aria-hidden="true"><div></div></div>
+    <div class="work rev" aria-hidden="true"><div></div></div>
+    <ul class="starts"></ul>
+    <div class="cta">
+      <a class="big" data-crack><span>출근하기</span><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#circ">PLAY ON CRACK ✦ MANGDOL PRODUCER ✦ PLAY ON CRACK ✦ MANGDOL PRODUCER ✦ </textPath></text></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><b data-ent></b> ENTERTAINMENT</p>
+  <p>「망돌의 프로듀서」 · 문창놈 · 등장하는 인물·단체·서비스는 모두 가상입니다</p>
+</footer>
+
+<!-- 멤버 상세 -->
+<div id="detail" hidden>
+  <div class="sweep"></div>
+  <button class="x" type="button" aria-label="닫기">✕</button>
+  <div class="pic"><img alt=""><span class="cap"></span></div>
+  <div class="txt">
+    <p class="en"></p>
+    <h3></h3>
+    <p class="pos"></p>
+    <blockquote></blockquote>
+    <p class="bio"></p>
+    <dl></dl>
+    <div class="thumbs"></div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
