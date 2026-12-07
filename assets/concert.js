@@ -9,14 +9,15 @@
   try { muted = localStorage.getItem("concert-muted") === "1"; } catch {}
 
   // Only a deliberate entrance click unlocks audio. Loading failures never block entry.
-  const bytes = Promise.all(["pop-5.wav", "pop-6.wav", "pop-7.wav", "pop-8.wav"].map(name =>
-    fetch(asset + name).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)));
+  const cueNames = ["impact-5", "impact-6", "impact-7", "impact-8", "impact-finale"];
+  const bytes = Promise.all(cueNames.map(name =>
+    fetch(asset + name + ".wav").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)));
   let context, master, decoded, buffers = [], activated = false;
   const sources = new Set();
   const updateSound = () => {
     toggle.setAttribute("aria-pressed", String(!muted));
     toggle.setAttribute("aria-label", muted ? "효과음 켜기" : "효과음 끄기");
-    if (master) master.gain.setTargetAtTime(muted || document.hidden ? 0 : 0.65, context.currentTime, 0.018);
+    if (master) master.gain.setTargetAtTime(muted || document.hidden ? 0 : 1, context.currentTime, 0.018);
   };
   async function unlock() {
     if (muted) return;
@@ -26,8 +27,15 @@
       if (!context) {
         context = new Audio();
         master = context.createGain();
-        master.gain.value = 0.65;
-        master.connect(context.destination);
+        master.gain.value = 1;
+        // Guard overlapping tails while keeping each mastered impact at full level.
+        const ceiling = context.createDynamicsCompressor();
+        ceiling.threshold.value = -1;
+        ceiling.knee.value = 0;
+        ceiling.ratio.value = 20;
+        ceiling.attack.value = 0.001;
+        ceiling.release.value = 0.08;
+        master.connect(ceiling).connect(context.destination);
         decoded = bytes.then(raw => Promise.all(raw.map(b => b ? context.decodeAudioData(b).catch(() => null) : null)))
           .then(result => { buffers = result; });
       }
@@ -47,7 +55,7 @@
     sources.add(source);
     source.onended = () => { sources.delete(source); source.disconnect(); gain.disconnect(); };
     source.start();
-    toggle.dataset.lastCue = `pop-${index + 5}`;
+    toggle.dataset.lastCue = cueNames[index];
   }
   toggle.addEventListener("click", async () => {
     muted = !muted;
@@ -147,6 +155,7 @@
     },
     reveal() {
       ripple("#b6e7ff", true);
+      play(4);
     }
   };
 })();
