@@ -6,6 +6,7 @@
   const music = document.querySelector("#concert-track");
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const asset = "assets/concert/";
+  const effectVolume = 0.7;
   let muted = false;
   try { muted = localStorage.getItem("concert-muted") === "1"; } catch {}
 
@@ -42,7 +43,7 @@
     }).catch(musicUI);
   }
   const updateSound = () => {
-    if (master) master.gain.setTargetAtTime(muted || document.hidden ? 0 : 1, context.currentTime, 0.018);
+    if (master) master.gain.setTargetAtTime(muted || document.hidden ? 0 : effectVolume, context.currentTime, 0.018);
     musicUI();
   };
   async function unlock() {
@@ -53,7 +54,7 @@
       if (!context) {
         context = new Audio();
         master = context.createGain();
-        master.gain.value = 1;
+        master.gain.value = effectVolume;
         // Guard overlapping tails while keeping each mastered impact at full level.
         const ceiling = context.createDynamicsCompressor();
         ceiling.threshold.value = -1;
