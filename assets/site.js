@@ -360,6 +360,6 @@
     entryTimers.push(setTimeout(() => { cnt.innerHTML = ""; open(); }, D.입장.박자.length * 430 + 80));
   };
   $("#enter").addEventListener("click", start);
-  $("#skip").addEventListener("click", () => { started = true; open(); });
+  $("#skip").addEventListener("click", async () => { started = true; await concert?.unlock(); open(); });
   if (location.hash === "#skip") { started = true; open(); }
 })();

@@ -23,5 +23,9 @@
       "impact-8.wav",
       "impact-finale.wav"
     ]
+  },
+  "scene": {
+    "method": "Existing transparent lightstick sprites relit in Canvas: dark handles, preserved globe glow, depth-dependent scale and luminance, independent wrist/shoulder movement, dark audience silhouettes, curved distant seating, soft moving lights and atmospheric haze. No background illustration added.",
+    "music": "../music/source.json"
   }
 }

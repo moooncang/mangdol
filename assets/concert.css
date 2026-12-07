@@ -1,14 +1,38 @@
-/* Added entrance effects only; original staff pass, type and interior styles are untouched. */
+/* Concert atmosphere, audience integration and the persistent music control. */
+.concert-room{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;transition:opacity .55s ease}
+.concert-haze{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 68%,#2663a545,transparent 42%),radial-gradient(ellipse at 89% 57%,#65469939,transparent 42%),radial-gradient(ellipse at 50% 86%,#256b8b30,transparent 48%);animation:concert-haze 13s ease-in-out infinite alternate}
+.concert-rig{position:absolute;left:-5%;top:-13%;width:110%;height:32%;border-bottom:1px solid #a5cfff23;border-radius:0 0 50% 50%;box-shadow:0 7px 25px -16px #72cbff99}
+.concert-rig i{position:absolute;bottom:0;width:5px;height:3px;background:#c5e9ffbd;box-shadow:0 0 8px #7bd5ff,0 0 24px 6px #6ebcff38;border-radius:50%;left:14%}
+.concert-rig i:nth-child(2){left:28%;bottom:-7px}.concert-rig i:nth-child(3){left:42%;bottom:-12px}.concert-rig i:nth-child(4){left:58%;bottom:-12px}.concert-rig i:nth-child(5){left:72%;bottom:-7px}.concert-rig i:nth-child(6){left:86%}
+.concert-lights{position:absolute;inset:0;mix-blend-mode:screen;opacity:.75;transition:opacity .3s}
+.concert-lights i{position:absolute;top:19%;left:-9.1%;width:39%;height:110%;transform-origin:50% 0;background:conic-gradient(from 155deg at 50% 0%,transparent 0deg,#a8e8ff09 8deg,#a8e8ff29 25deg,#a8e8ff08 42deg,transparent 50deg);mask-image:linear-gradient(#000b, #0008 35%,transparent 85%);--angle:-24deg;--travel:15deg;animation:concert-beam 12s ease-in-out infinite alternate}
+.concert-lights i:nth-child(2){left:6.3%;top:20%;--angle:-4deg;--travel:22deg;animation-duration:15s;animation-delay:-7s;opacity:.58}
+.concert-lights i:nth-child(3){left:21.7%;top:20.7%;--angle:13deg;--travel:-20deg;animation-delay:-4s;opacity:.55}
+.concert-lights i:nth-child(4){left:39.3%;top:20.7%;--angle:24deg;--travel:-16deg;background:conic-gradient(from 155deg at 50% 0%,transparent 0deg,#d0b9ff09 8deg,#d0b9ff2d 25deg,#d0b9ff08 42deg,transparent 50deg);animation-duration:14s;animation-delay:-3s}
+.concert-lights i:nth-child(5){left:54.7%;top:20%;--angle:3deg;--travel:-22deg;animation-duration:17s;animation-delay:-9s;opacity:.65}
+.concert-lights i:nth-child(6){left:70.1%;--angle:-13deg;--travel:17deg;animation-delay:-11s;opacity:.55}
+#gate::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 36%,#02051155 100%),linear-gradient(0deg,#02051088,transparent 18%)}
+#gate.counting .concert-lights{opacity:1}
+#gate.open .concert-room,#gate.open::after{opacity:0;transition:opacity .55s}
+@keyframes concert-beam{from{transform:rotate(var(--angle))}to{transform:rotate(calc(var(--angle) + var(--travel)))}}
+@keyframes concert-haze{to{opacity:.65;transform:scale(1.1) translateY(-2%)}}
 #concert-waves{position:fixed;inset:0;z-index:101;overflow:hidden;pointer-events:none}
 .concert-wave{position:absolute;left:50%;top:50%;width:24vmax;height:24vmax;margin:-12vmax;border-radius:50%;border:1px solid var(--wave-color);background:radial-gradient(circle,transparent 62%,color-mix(in srgb,var(--wave-color) 18%,transparent) 67%,transparent 72%);box-shadow:0 0 1.3rem color-mix(in srgb,var(--wave-color) 45%,transparent),inset 0 0 1.3rem color-mix(in srgb,var(--wave-color) 28%,transparent);animation:concert-wave .95s cubic-bezier(.14,.55,.3,1) both;will-change:transform,opacity}
 .concert-wave::after{content:"";position:absolute;inset:9%;border:1px solid color-mix(in srgb,var(--wave-color) 35%,transparent);border-radius:50%}
 .concert-wave.final{animation-duration:1.3s;border-width:2px}
 @keyframes concert-wave{0%{transform:scale(.06);opacity:0}12%{opacity:.75}65%{opacity:.28}100%{transform:scale(7);opacity:0}}
-#concert-sound{position:absolute;left:1.2rem;bottom:1.2rem;z-index:6;width:2.65rem;height:2.65rem;display:grid;place-items:center;border:1px solid #ffffff38;border-radius:50%;color:#b8dfff;background:#070b1f55;transition:background .2s,border-color .2s,opacity .4s}
+#concert-sound{position:fixed;left:max(1.2rem,env(safe-area-inset-left));bottom:max(1.2rem,env(safe-area-inset-bottom));z-index:110;min-width:2.65rem;height:2.65rem;display:flex;align-items:center;justify-content:center;gap:.65rem;padding:0 .75rem;border:1px solid #ffffff38;border-radius:2rem;color:#b8dfff;background:#070b1fb8;backdrop-filter:blur(12px);transition:background .2s,border-color .2s,opacity .4s}
 #concert-sound:hover{background:#6fd3ff18;border-color:#6fd3ff88}
 #concert-sound svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #concert-sound .muted{display:none}
 #concert-sound[aria-pressed=false] .audible{display:none}
 #concert-sound[aria-pressed=false] .muted{display:block}
-#gate.open #concert-sound{opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.concert-wave{display:none}}
+.music-label,.music-meter{display:none}
+body.in #concert-sound .music-label{display:block;font-family:var(--disp);font-size:.58rem;letter-spacing:.05em}
+body.in #concert-sound .music-meter{display:flex;align-items:center;gap:2px;height:13px}
+.music-meter i{width:2px;height:9px;background:currentColor;border-radius:2px;transform:scaleY(.35)}
+#concert-sound[data-music=playing] .music-meter i{animation:concert-meter .7s ease-in-out infinite alternate}
+.music-meter i:nth-child(2){animation-delay:-.3s!important}.music-meter i:nth-child(3){animation-delay:-.5s!important}
+@keyframes concert-meter{to{transform:scaleY(1.3)}}
+@media(max-width:600px){.concert-lights i{width:65%;left:-22.1%;top:14%}.concert-lights i:nth-child(2){left:-6.7%;top:15%}.concert-lights i:nth-child(3){left:8.7%;top:15.7%}.concert-lights i:nth-child(4){left:26.3%;top:15.7%}.concert-lights i:nth-child(5){left:41.7%;top:15%}.concert-lights i:nth-child(6){left:57.1%;top:14%}.concert-rig{height:27%}body.in #concert-sound{height:2.4rem;left:.8rem;bottom:max(.8rem,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.concert-wave{display:none}.concert-lights i,.concert-haze,.music-meter i{animation:none!important}}
