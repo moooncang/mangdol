@@ -9,14 +9,14 @@
   try { muted = localStorage.getItem("concert-muted") === "1"; } catch {}
 
   // Only a deliberate entrance click unlocks audio. Loading failures never block entry.
-  const bytes = Promise.all(["count-hit.wav", "stage-open.wav"].map(name =>
+  const bytes = Promise.all(["pop-5.wav", "pop-6.wav", "pop-7.wav", "pop-8.wav"].map(name =>
     fetch(asset + name).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)));
   let context, master, decoded, buffers = [], activated = false;
   const sources = new Set();
   const updateSound = () => {
     toggle.setAttribute("aria-pressed", String(!muted));
     toggle.setAttribute("aria-label", muted ? "효과음 켜기" : "효과음 끄기");
-    if (master) master.gain.setTargetAtTime(muted || document.hidden ? 0 : 0.48, context.currentTime, 0.018);
+    if (master) master.gain.setTargetAtTime(muted || document.hidden ? 0 : 0.65, context.currentTime, 0.018);
   };
   async function unlock() {
     if (muted) return;
@@ -26,7 +26,7 @@
       if (!context) {
         context = new Audio();
         master = context.createGain();
-        master.gain.value = 0.48;
+        master.gain.value = 0.65;
         master.connect(context.destination);
         decoded = bytes.then(raw => Promise.all(raw.map(b => b ? context.decodeAudioData(b).catch(() => null) : null)))
           .then(result => { buffers = result; });
@@ -38,17 +38,16 @@
       updateSound();
     } catch { /* Silent entrance remains fully functional. */ }
   }
-  function play(index, pitch = 1, volume = 1) {
+  function play(index) {
     if (!activated || muted || document.hidden || context?.state !== "running" || !buffers[index]) return;
     const source = context.createBufferSource(), gain = context.createGain();
     source.buffer = buffers[index];
-    source.playbackRate.value = pitch;
-    gain.gain.value = volume;
+    gain.gain.value = 1;
     source.connect(gain).connect(master);
     sources.add(source);
     source.onended = () => { sources.delete(source); source.disconnect(); gain.disconnect(); };
     source.start();
-    toggle.dataset.lastCue = index ? "stage-open" : "count-hit";
+    toggle.dataset.lastCue = `pop-${index + 5}`;
   }
   toggle.addEventListener("click", async () => {
     muted = !muted;
@@ -144,11 +143,10 @@
     beat(index, color) {
       beatAt = performance.now(); beatIndex = index;
       ripple(color);
-      play(0, 1 + index * .045, .8 + index * .06);
+      play(index);
     },
     reveal() {
       ripple("#b6e7ff", true);
-      play(1);
     }
   };
 })();

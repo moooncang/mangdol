@@ -5,11 +5,30 @@
     "prompt": "Use case: product-mockup. Asset type: a single transparent-background sprite of an idol concert light stick, to be repeated at varying sizes in the dark audience of an anime idol website. Create ONE premium small concert fan lightstick, upright and centered, nearly front-on with a subtle three-quarter view for depth. A compact clear spherical acrylic head containing a luminous five-point star, a cool ice-blue/cyan inner glow, slim pearl-white cylindrical handle with a small restrained silver collar and one tiny button. Clean, polished stylized 3D product rendering with smooth surfaces and attractive luminous glass, crisp silhouette readable when reduced to 30-100 pixels tall. Full object from globe to handle tip, no cropping. Height to width roughly 3.2:1. Keep the star globe modest and the handle long enough to clearly read as an actual fan lightstick. Soft self-illumination only, controlled highlights and very restrained translucent glow immediately around the head; preserve transparent pixels around the entire object. Transparent alpha background. No environment, no floor, no cast shadow, no hands, no people, no text, no lettering, no logos, no watermark, no extra objects, no sparkles scattered around it, no background artwork."
   },
   "sound": {
-    "method": "Original procedural synthesis, no samples or music used",
-    "generator": "scripts/generate-concert-audio.py",
+    "method": "Four short sampled bubble pops with a quiet click transient, slightly rising pitch, dry mono; no voice and no entrance chime",
+    "creator": "Kenney",
+    "collection": "Interface Sounds",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "samples": [
+      {
+        "file": "drop_001.ogg",
+        "url": "https://cc0-sounds.exi.software/sounds/kenney_interfacesounds/Audio/drop_001.ogg",
+        "sha256": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+      },
+      {
+        "file": "click_003.ogg",
+        "url": "https://cc0-sounds.exi.software/sounds/kenney_interfacesounds/Audio/click_003.ogg",
+        "sha256": "2fa929138bc3a0f432696588f66eac94b8f6d463905ec8808c6461ce4b054292"
+      }
+    ],
+    "generator": "scripts/build-pop-countdown.py",
     "files": [
-      "count-hit.wav",
-      "stage-open.wav"
+      "pop-5.wav",
+      "pop-6.wav",
+      "pop-7.wav",
+      "pop-8.wav"
     ]
   }
 }
