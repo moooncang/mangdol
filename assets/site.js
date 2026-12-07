@@ -35,51 +35,89 @@
   t.innerHTML = [...D.제목].map(c => c === " " ? `<span class="sp"></span>` : `<span style="--i:${ti++}"${"망돌".includes(c) ? ' class="hl"' : ""}>${c}</span>`).join("");
   $$(".split").forEach(e => chars(e, e.textContent));
 
-  /* ── 메인: 포토카드 ── */
-  const deck = $(".deck");
-  deck.innerHTML = D.멤버.map((m, i) => `<div class="pc" role="button" tabindex="0" data-code="${m.코드}" aria-label="${m.이름} 포토카드 뒤집기"
-    style="--c:${m.색};--r:${[-10, -3.5, 3.5, 10][i]}deg;--y:${[8, 0, 0, 8][i]}%;--cx:calc(var(--w)*${(1.5 - i) * .9});--d:${.55 + i * .13}s;--t:${3.2 + i * .45}s">
-    <div class="bob"><div class="flipper">
-      <div class="f">${img(m.코드 + "_43")}<span class="no">0${i + 1}</span><span class="nm"><small>${m.영문}</small>${m.이름}</span></div>
-      <div class="b"><small>PHOTOCARD 0${i + 1} / 0${D.멤버.length}</small><strong>${m.영문}</strong><p><b>${m.이름}</b>${m.자리}<br>${m.출신}</p><em>#${m.꼬리표}</em><button type="button" tabindex="-1">프로필 보기</button></div>
-    </div></div></div>`).join("") + `<span class="stk">${D.스티커.join("<br>")}</span>`;
-  $$(".pc").forEach(c => {
-    const flip = () => { const on = !c.classList.contains("flip"); $$(".pc.flip").forEach(x => x.classList.remove("flip")); c.classList.toggle("flip", on); c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); };
-    c.addEventListener("click", e => e.target.closest(".b button") ? openDetail(멤버[c.dataset.code], e) : flip());
-    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
-    c.addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse" || c.classList.contains("flip")) return;
-      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      c.style.setProperty("--ry", x * 22 + "deg"); c.style.setProperty("--rx", -y * 16 + "deg");
-    });
-    c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
-  });
-  $(".twinkle").innerHTML = Array.from({ length: 28 }, () => `<i style="--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${.7 + Math.random() * 1.6}rem;--t:${1.8 + Math.random() * 3}s;--dl:${-Math.random() * 5}s">✦</i>`).join("");
+  /* ── 메인: 무대. 멤버 한 명이 화면을 채우고 차례로 바뀐다 ── */
+  const hero = $("#hero"), kv = $(".kv"), plate = $(".plate"), big = $(".bigname"), picker = $(".picker"), HM = D.메인;
+  let mi = -1, auto = false, mc = D.멤버[0].색;
+  kv.innerHTML = D.멤버.map(m => `<figure><img src="${src(HM.그림[m.코드])}" alt="" draggable="false"></figure>`).join("") + `<i class="sweep"></i>`;
+  picker.innerHTML = D.멤버.map((m, i) => `<button type="button" data-i="${i}" style="--c:${m.색}" aria-pressed="false" aria-label="${m.이름}"><span class="th"><img src="${src(HM.그림[m.코드])}" alt="" draggable="false"></span><b>${m.이름}</b><i></i></button>`).join("");
+  $(".beams").innerHTML = [6, 23, 41, 58, 76, 94].map((x, i) => `<i style="--x:${x}%;--a:${-15 + i * 3}deg;--b:${9 + (i % 3) * 5}deg;--t:${5 + i * .9}s;--dl:${-i * 1.3}s;--o:${.34 + (i % 2) * .2}"></i>`).join("");
+  $(".twinkle").innerHTML = Array.from({ length: 18 }, (_, i) => `<i style="--x:${i % 3 ? Math.random() * 42 : 88 + Math.random() * 11}%;--y:${Math.random() * 100}%;--s:${.6 + Math.random() * 1.2}rem;--t:${1.8 + Math.random() * 3}s;--dl:${-Math.random() * 5}s">✦</i>`).join("");
+  const figs = $$("figure", kv), tabs = $$("button", picker);
+  /* 그림이 잘릴 때 얼굴이 가운데 오도록 맞춘다 (얼굴 위치는 data.js 메인.얼굴) */
+  const aim = (im, f, zoom) => {
+    const r = im.parentNode.getBoundingClientRect(); if (!r.height) return;
+    const b = Math.min(1, r.width / r.height / HM.비율), p = b < 1 ? Math.max(0, Math.min(1, (f[0] / 100 - b / 2) / (1 - b))) : .5;
+    im.style.objectPosition = `${p * 100}% 30%`; if (zoom) im.style.transformOrigin = `50% ${f[1]}%`;
+  };
+  const place = () => D.멤버.forEach((m, i) => { const f = HM.얼굴[m.코드]; aim($("img", figs[i]), f); aim($("img", tabs[i]), f, true); });
+  place(); addEventListener("resize", place);
+  const stage = (i, burst) => {
+    i = (i + D.멤버.length) % D.멤버.length; if (i === mi) return;
+    const m = D.멤버[i], old = figs[mi]; mi = i; mc = m.색; hero.style.setProperty("--mc", m.색);
+    figs.forEach(f => f.classList.remove("off")); if (old) { old.classList.remove("on"); old.classList.add("off"); }
+    figs[i].classList.add("on");
+    tabs.forEach((b, j) => { b.setAttribute("aria-pressed", j === i); b.classList.remove("run"); });
+    void tabs[i].offsetWidth; if (auto) tabs[i].classList.add("run");
+    plate.innerHTML = `<small><b>0${i + 1}</b> / 0${D.멤버.length}</small><strong>${m.이름}</strong><span>${m.자리} · ${m.출신}</span><em>#${m.꼬리표}</em><button type="button">${HM.보기}</button>`;
+    plate.classList.remove("swap"); void plate.offsetWidth; plate.classList.add("swap");
+    big.innerHTML = [...m.영문].map((c, k) => `<span style="--i:${k}">${c}</span>`).join("");
+    const sw = $(".sweep", kv); sw.classList.remove("run"); void sw.offsetWidth; sw.classList.add("run");
+    seaTurn(m.색);
+    if (burst && !calm) { const r = plate.getBoundingClientRect(), h = hero.getBoundingClientRect(); popAt(r.left + r.width / 2 - h.left, r.top + r.height / 3 - h.top, 34); }
+  };
+  picker.addEventListener("animationend", e => { if (e.animationName === "prog") stage(mi + 1, true); });
+  tabs.forEach((b, i) => b.addEventListener("click", () => stage(i, true)));
+  plate.addEventListener("click", e => { if (e.target.closest("button")) openDetail(D.멤버[mi], e); });
+  [picker, plate].forEach(n => { n.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hero.classList.add("hold"); }); n.addEventListener("pointerleave", () => hero.classList.remove("hold")); });
+  let swx = 0, swy = 0;
+  hero.addEventListener("touchstart", e => { swx = e.touches[0].clientX; swy = e.touches[0].clientY; }, { passive: true });
+  hero.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - swx, dy = e.changedTouches[0].clientY - swy; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest("form")) stage(mi + (dx < 0 ? 1 : -1), true); }, { passive: true });
+
+  /* 응원봉 바다: 멤버가 바뀌면 가운데서부터 그 멤버 색으로 번지고, 마우스가 지나가는 자리가 솟는다 */
+  const st = $("#sticks"), sc = st.getContext("2d"); let stw = 1, sth = 1, sd = 1, seaFrom = [140, 174, 255], seaTo = seaFrom, turnAt = -1e9, mxs = -9999;
+  const tint = hex => [1, 3, 5].map(k => { const v = parseInt(hex.slice(k, k + 2), 16); return v + (255 - v) * .22; });
+  function seaTurn(hex) { seaFrom = seaTo; seaTo = tint(hex); turnAt = performance.now(); }
+  const stFit = () => { sd = Math.min(devicePixelRatio || 1, 2); stw = st.width = st.clientWidth * sd; sth = st.height = st.clientHeight * sd; };
+  const seaDraw = now => {
+    const w = stw, h = sth, t = now / 1000, age = (now - turnAt) / 1000, kick = Math.max(0, 1 - age / 1.1), rows = w < 700 * sd ? 7 : 9;
+    sc.clearRect(0, 0, w, h); sc.globalCompositeOperation = "lighter"; sc.lineCap = "round";
+    for (let r = 0, n = 0; r < rows; r++) {
+      const z = r / (rows - 1), y0 = h * (.24 + z * .84), gap = (12 + z * 30) * sd, size = (.9 + z * 2.5) * sd;
+      for (let x = (r % 2) * gap / 2 - gap; x < w + gap; x += gap, n++) {
+        const q = Math.sin(n * 12.9898) * 43758.5453, j = q - Math.floor(q), x1 = x + (j - .5) * gap * .8;
+        const ph = x1 * .011 / sd + r * .8 + j, s = Math.sin(t * 2.6 + ph), k = Math.max(0, Math.min(1, age * 1.5 - Math.abs(x1 - w * .5) / w * 1.5)), near = Math.exp(-(((x1 - mxs) / (150 * sd)) ** 2));
+        const y = y0 - Math.abs(s) * (7 + z * 20) * sd * (1 + kick * 1.4 + near * 1.7), xx = x1 + s * (3 + z * 9) * sd, len = size * (2.4 + j * 2), lean = s * size * 1.8, wh = n % 6 === 0 ? .65 : 0;
+        const c = [0, 1, 2].map(i => { const v = seaFrom[i] + (seaTo[i] - seaFrom[i]) * k; return (v + (255 - v) * wh) | 0; });
+        sc.strokeStyle = `rgba(${c},${.35 + z * .6})`;
+        sc.globalAlpha = .17; sc.lineWidth = size * 4.4; sc.beginPath(); sc.moveTo(xx, y); sc.lineTo(xx + lean, y - len); sc.stroke();
+        sc.globalAlpha = 1; sc.lineWidth = size * 1.2; sc.beginPath(); sc.moveTo(xx, y); sc.lineTo(xx + lean, y - len); sc.stroke();
+      }
+    }
+  };
 
   /* 파티클: 하트·별·꽃가루·방울. 마우스를 피하고, 누르면 터진다 */
   const cf = $("#confetti"), cx = cf.getContext("2d"); let bits = [], pops = [], cw = 1, ch = 1, dpr = 1, heroOn = false, hx = -999, hy = -999;
   const colors = ["#6fd3ff", "#ff8fc4", "#ffd34d", "#b79bff", "#5b8cff", "#35d98a", "#ff4f9a"];
   const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); cw = cf.width = cf.clientWidth * dpr; ch = cf.height = cf.clientHeight * dpr; };
-  const kinds = ["heart", "star", "rib", "rib", "dot", "ring"];
-  const bit = top => { const k = kinds[Math.random() * kinds.length | 0], up = k === "heart" || k === "ring";
-    return { k, up, x: Math.random() * cw, y: top ? (up ? ch + 30 : -30) : Math.random() * ch, s: (k === "ring" ? 6 + Math.random() * 16 : 4 + Math.random() * 8) * dpr,
-      vy: (up ? -(.3 + Math.random() * .9) : .5 + Math.random() * 1.6) * dpr, vx: (Math.random() - .5) * .6 * dpr, a: Math.random() * 6.3, va: (Math.random() - .5) * .08, c: colors[Math.random() * colors.length | 0], o: .55 + Math.random() * .4 }; };
+  const kinds = ["heart", "star", "rib", "rib", "dot", "dot"];
+  const bit = top => { const k = kinds[Math.random() * kinds.length | 0], up = k === "heart";
+    return { k, up, x: Math.random() * cw, y: top ? (up ? ch + 30 : -30) : Math.random() * ch, s: (4 + Math.random() * 8) * dpr,
+      vy: (up ? -(.3 + Math.random() * .9) : .5 + Math.random() * 1.6) * dpr, vx: (Math.random() - .5) * .6 * dpr, a: Math.random() * 6.3, va: (Math.random() - .5) * .08, c: colors[Math.random() * colors.length | 0], m: Math.random() < .4, o: .55 + Math.random() * .4 }; };
   const shape = b => {
     const s = b.s;
     if (b.k === "heart") { cx.beginPath(); cx.moveTo(0, s * .35); cx.bezierCurveTo(-s * 1.1, -s * .35, -s * .55, -s * 1.15, 0, -s * .45); cx.bezierCurveTo(s * .55, -s * 1.15, s * 1.1, -s * .35, 0, s * .35); cx.fill(); }
     else if (b.k === "star") { cx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .38 : s; cx.lineTo(Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r); } cx.fill(); }
     else if (b.k === "dot") { cx.beginPath(); cx.arc(0, 0, s * .45, 0, 6.3); cx.fill(); }
-    else if (b.k === "ring") { cx.lineWidth = 1.5 * dpr; cx.strokeStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, s, 0, 6.3); cx.stroke(); cx.globalAlpha *= .25; cx.fillStyle = "#fff"; cx.fill(); }
     else { const h = s * Math.abs(Math.cos(b.a * 2)) + 1; cx.fillRect(-s * .6, -h / 2, s * 1.2, h); }
   };
   const rain = () => {
-    cx.clearRect(0, 0, cw, ch);
+    seaDraw(performance.now()); cx.clearRect(0, 0, cw, ch);
     for (const b of bits) {
       const dx = b.x - hx, dy = b.y - hy, d2 = dx * dx + dy * dy, R = 130 * dpr;
       if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5 * dpr; b.x += dx / d * f; b.y += dy / d * f; }
       b.y += b.vy; b.x += b.vx + Math.sin(b.a) * .7 * dpr; b.a += b.va;
       if (b.y > ch + 40 || b.y < -40) Object.assign(b, bit(true));
-      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.k === "heart" ? Math.sin(b.a) * .4 : b.a); cx.fillStyle = b.c; cx.globalAlpha = b.o; shape(b); cx.restore();
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.k === "heart" ? Math.sin(b.a) * .4 : b.a); cx.fillStyle = b.m ? mc : b.c; cx.globalAlpha = b.o; shape(b); cx.restore();
     }
     for (const b of pops) {
       b.x += b.vx; b.y += b.vy; b.vy += .18 * dpr; b.a += b.va; b.life -= .016;
@@ -88,14 +126,14 @@
     pops = pops.filter(b => b.life > 0);
     if (heroOn) requestAnimationFrame(rain);
   };
-  const popAt = (x, y, n = 26) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = (2 + Math.random() * 7) * dpr; pops.push({ k: ["heart", "star", "rib"][i % 3], x: x * dpr, y: y * dpr, s: (4 + Math.random() * 7) * dpr, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * dpr, a, va: (Math.random() - .5) * .3, c: colors[i % colors.length], life: 1 }); } };
+  const popAt = (x, y, n = 26) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = (2 + Math.random() * 7) * dpr; pops.push({ k: ["heart", "star", "rib"][i % 3], x: x * dpr, y: y * dpr, s: (4 + Math.random() * 7) * dpr, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * dpr, a, va: (Math.random() - .5) * .3, c: i % 2 ? mc : colors[i % colors.length], life: 1 }); } };
   if (!calm) {
-    new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; if (heroOn && !was) { fit(); if (!bits.length) bits = Array.from({ length: innerWidth < 700 ? 80 : 170 }, () => bit()); rain(); } }).observe($("#hero"));
-    $("#hero").addEventListener("pointermove", e => { const r = cf.getBoundingClientRect(); hx = (e.clientX - r.left) * dpr; hy = (e.clientY - r.top) * dpr; });
-    $("#hero").addEventListener("pointerleave", () => { hx = hy = -999; });
+    new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; hero.classList.toggle("away", !heroOn); if (heroOn && !was) { fit(); stFit(); if (!bits.length) bits = Array.from({ length: innerWidth < 700 ? 80 : 170 }, () => bit()); rain(); } }).observe($("#hero"));
+    $("#hero").addEventListener("pointermove", e => { const r = cf.getBoundingClientRect(); hx = (e.clientX - r.left) * dpr; hy = (e.clientY - r.top) * dpr; mxs = (e.clientX - r.left) * sd; });
+    $("#hero").addEventListener("pointerleave", () => { hx = hy = -999; mxs = -9999; });
     $("#hero").addEventListener("pointerdown", e => { const r = cf.getBoundingClientRect(); popAt(e.clientX - r.left, e.clientY - r.top); });
   }
-  addEventListener("resize", fit);
+  addEventListener("resize", () => { fit(); stFit(); });
 
   /* ── 성적표 ── */
   $(".nums").innerHTML = D.성적표.map(n => `<li class="rv"><small>${n.이름}</small><b data-n="${n.값}">0</b><em>${n.단위}</em></li>`).join("");
@@ -297,7 +335,8 @@
   const open = () => {
     gate.classList.add("open"); $("#flash").classList.add("on"); document.body.classList.remove("locked"); document.body.classList.add("in");
     setTimeout(() => { seaOn = false; gate.remove(); }, 1500);
-    setTimeout(() => deck.classList.add("dealt"), 2400);
+    stage(0);
+    if (!calm) setTimeout(() => { auto = true; tabs[mi].classList.add("run"); }, 2400);
   };
   let started = false;
   const start = () => {
