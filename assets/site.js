@@ -97,7 +97,7 @@
 
   /* 파티클: 하트·별·꽃가루·방울. 마우스를 피하고, 누르면 터진다 */
   const cf = $("#confetti"), cx = cf.getContext("2d"); let bits = [], pops = [], cw = 1, ch = 1, dpr = 1, heroOn = false, hx = -999, hy = -999;
-  const colors = ["#6fd3ff", "#ff8fc4", "#ffd34d", "#b79bff", "#5b8cff", "#35d98a", "#ff4f9a"];
+  const colors = ["#d9e8ff", "#a9c5ee", "#cad8ef", "#b8bfe0", "#9bb8e5", "#d5e8ef", "#d8c8e0"];
   const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); cw = cf.width = cf.clientWidth * dpr; ch = cf.height = cf.clientHeight * dpr; };
   const kinds = ["heart", "star", "rib", "rib", "dot", "dot"];
   const bit = top => { const k = kinds[Math.random() * kinds.length | 0], up = k === "heart";
@@ -128,7 +128,7 @@
   };
   const popAt = (x, y, n = 26) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = (2 + Math.random() * 7) * dpr; pops.push({ k: ["heart", "star", "rib"][i % 3], x: x * dpr, y: y * dpr, s: (4 + Math.random() * 7) * dpr, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * dpr, a, va: (Math.random() - .5) * .3, c: i % 2 ? mc : colors[i % colors.length], life: 1 }); } };
   if (!calm) {
-    new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; hero.classList.toggle("away", !heroOn); if (heroOn && !was) { fit(); stFit(); if (!bits.length) bits = Array.from({ length: innerWidth < 700 ? 80 : 170 }, () => bit()); rain(); } }).observe($("#hero"));
+    new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; hero.classList.toggle("away", !heroOn); if (heroOn && !was) { fit(); stFit(); if (!bits.length) bits = Array.from({ length: innerWidth < 700 ? 20 : 38 }, () => bit()); rain(); } }).observe($("#hero"));
     $("#hero").addEventListener("pointermove", e => { const r = cf.getBoundingClientRect(); hx = (e.clientX - r.left) * dpr; hy = (e.clientY - r.top) * dpr; mxs = (e.clientX - r.left) * sd; });
     $("#hero").addEventListener("pointerleave", () => { hx = hy = -999; mxs = -9999; });
     $("#hero").addEventListener("pointerdown", e => { const r = cf.getBoundingClientRect(); popAt(e.clientX - r.left, e.clientY - r.top); });
@@ -305,8 +305,8 @@
   const cur_ = $("#cursor"); let mx = 0, my = 0, px = 0, py = 0;
   addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; mx = e.clientX; my = e.clientY; cur_.classList.add("on");
     cur_.classList.toggle("big", !!e.target.closest("a,button,.post,.list li,.per,input")); });
-  (function follow() { px += (mx - px) * .22; py += (my - py) * .22; cur_.style.transform = `translate(${px}px,${py}px)`; requestAnimationFrame(follow); })();
-  function burst(x, y, n = 8) {
+  if (!calm && matchMedia("(pointer:fine)").matches) (function follow() { px += (mx - px) * .22; py += (my - py) * .22; cur_.style.transform = `translate(${px}px,${py}px)`; requestAnimationFrame(follow); })();
+  function burst(x, y, n = 4) {
     if (calm) return;
     for (let i = 0; i < n; i++) { const s = el("i", "✦", "spark"), a = Math.random() * 6.28, d = 30 + Math.random() * (n > 10 ? 160 : 60);
       s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--c:${colors[i % 5]}`; document.body.append(s); setTimeout(() => s.remove(), 700); }
@@ -330,9 +330,12 @@
         sx.beginPath(); sx.arc(xx, y, size, 0, 6.3); sx.globalAlpha = 1; sx.fill();
       }
     }
-    requestAnimationFrame(wave);
+    if (!calm) requestAnimationFrame(wave);
   })(0);
+  let opened = false;
   const open = () => {
+    if (opened) return;
+    opened = true;
     gate.classList.add("open"); $("#flash").classList.add("on"); document.body.classList.remove("locked"); document.body.classList.add("in");
     setTimeout(() => { seaOn = false; gate.remove(); }, 1500);
     stage(0);

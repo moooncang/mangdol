@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#dff1ff">
+<meta name="theme-color" content="#edf3ff">
 <title>망돌의 프로듀서</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23ff4f9a%27/%3E%3Cpath d=%27M16 23s-7-4.4-7-9a4 4 0 0 1 7-2.4A4 4 0 0 1 23 14c0 4.6-7 9-7 9z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v=3b">
+<link rel="stylesheet" href="assets/studio.css?v=1">
+<link rel="preload" as="image" href="assets/design/chrome-star.webp">
 </head>
 <body class="locked">
 <!-- 글과 그림은 assets/data.js에서 읽어 assets/site.js가 채운다. 이 파일은 뼈대만 둔다.
@@ -19,10 +21,20 @@
 <div id="gate">
   <canvas id="sea" aria-hidden="true"></canvas>
   <div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
+  <div class="gate-orbit" aria-hidden="true"></div>
+  <div class="gate-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <button id="enter" type="button" autofocus>
     <span class="pass" data-t="입장.딱지"></span>
     <span class="say" data-t="입장.문구"></span>
     <span class="hint" data-t="입장.안내"></span>
+    <span class="gate-cast" aria-hidden="true">
+      <span style="--n:0;--c:#91b6ff"><img src="assets/img/cs/A_43.webp" alt="" draggable="false"></span>
+      <span style="--n:1;--c:#ffe08d"><img src="assets/img/cs/B_43.webp" alt="" draggable="false"></span>
+      <span style="--n:2;--c:#9ee9cb"><img src="assets/img/cs/C_43.webp" alt="" draggable="false"></span>
+      <span style="--n:3;--c:#ffb9dd"><img src="assets/img/cs/D_43.webp" alt="" draggable="false"></span>
+    </span>
+    <img class="gate-star" src="assets/design/chrome-star.webp" alt="" aria-hidden="true" width="640" height="699">
+    <span class="gate-barcode" aria-hidden="true"></span>
   </button>
   <div id="count" aria-hidden="true"></div>
   <div id="flash" aria-hidden="true"></div>
@@ -42,7 +54,7 @@
 </header>
 
 <main id="top">
-  <!-- 메인: 포토카드 넉 장 -->
+  <!-- 메인: 멤버별 무대 -->
   <section id="hero">
     <div class="kv" aria-hidden="true"></div>
     <div class="beams" aria-hidden="true"></div>
@@ -202,6 +214,6 @@
 </div>
 
 <script src="assets/data.js?v=3b"></script>
-<script src="assets/site.js?v=3b"></script>
+<script src="assets/site.js?v=4a"></script>
 </body>
 </html>
