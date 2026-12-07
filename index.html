@@ -9,10 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=3b">
 </head>
 <body class="locked">
-<!-- 글과 그림은 assets/data.js에서 읽어 assets/site.js가 채운다. 이 파일은 뼈대만 둔다 -->
+<!-- 글과 그림은 assets/data.js에서 읽어 assets/site.js가 채운다. 이 파일은 뼈대만 둔다.
+     css·js를 고쳐 올릴 때는 이 파일의 ?v= 값을 바꿔야 방문자에게 옛 파일이 남지 않는다 -->
 
 <!-- 입장: 응원봉 바다 → 5·6·7·8 → 막이 열린다 -->
 <div id="gate">
@@ -200,7 +201,7 @@
   </div>
 </div>
 
-<script src="assets/data.js"></script>
-<script src="assets/site.js"></script>
+<script src="assets/data.js?v=3b"></script>
+<script src="assets/site.js?v=3b"></script>
 </body>
 </html>
