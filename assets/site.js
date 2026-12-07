@@ -23,7 +23,7 @@
     e.preventDefault();
     const v = $("#ent").value.trim(); if (!v) return;
     ent = v; try { localStorage.setItem("ent", v); } catch {}
-    간판(v); burst(innerWidth / 2, innerHeight * .7, 26); $("#ent").value = ""; $("#ent").blur();
+    간판(v); burst(innerWidth / 2, innerHeight * .45, 26); $("#ent").value = ""; $("#ent").blur();
   });
 
   /* 글자 쪼개기 */
@@ -35,35 +35,66 @@
   t.innerHTML = [...D.제목].map(c => c === " " ? `<span class="sp"></span>` : `<span style="--i:${ti++}"${"망돌".includes(c) ? ' class="hl"' : ""}>${c}</span>`).join("");
   $$(".split").forEach(e => chars(e, e.textContent));
 
-  /* ── 히어로 ── */
-  $(".strips").innerHTML = D.멤버.map((m, i) =>
-    `<div class="strip" style="--c:${m.색};--from:${i % 2 ? "-110%" : "110%"};--d:${.15 + i * .12}s"><div class="in">${img(m.코드 + "_43")}</div><b>${m.영문}</b></div>`).join("");
-  $(".rail.top div").textContent = "NOT ON THE CHART ✦ ".repeat(8);
-  $(".rail.bottom div").textContent = D.멤버.map(m => `${m.영문} — ${m.꼬리표}`).concat(["DEBUT 2ND YEAR", "STAFF : 1"]).join("  ✦  ").concat("  ✦  ").repeat(4);
-  $("#hero").addEventListener("pointermove", e => {
-    const x = (e.clientX / innerWidth - .5) * -18, y = (e.clientY / innerHeight - .5) * -12;
-    $$(".strip img").forEach(i => { i.style.setProperty("--sx", x + "px"); i.style.setProperty("--sy", y + "px"); });
+  /* ── 메인: 포토카드 ── */
+  const deck = $(".deck");
+  deck.innerHTML = D.멤버.map((m, i) => `<div class="pc" role="button" tabindex="0" data-code="${m.코드}" aria-label="${m.이름} 포토카드 뒤집기"
+    style="--c:${m.색};--r:${[-10, -3.5, 3.5, 10][i]}deg;--y:${[8, 0, 0, 8][i]}%;--cx:calc(var(--w)*${(1.5 - i) * .9});--d:${.55 + i * .13}s;--t:${3.2 + i * .45}s">
+    <div class="bob"><div class="flipper">
+      <div class="f">${img(m.코드 + "_43")}<span class="no">0${i + 1}</span><span class="nm"><small>${m.영문}</small>${m.이름}</span></div>
+      <div class="b"><small>PHOTOCARD 0${i + 1} / 0${D.멤버.length}</small><strong>${m.영문}</strong><p><b>${m.이름}</b>${m.자리}<br>${m.출신}</p><em>#${m.꼬리표}</em><button type="button" tabindex="-1">프로필 보기</button></div>
+    </div></div></div>`).join("") + `<span class="stk">${D.스티커.join("<br>")}</span>`;
+  $$(".pc").forEach(c => {
+    const flip = () => { const on = !c.classList.contains("flip"); $$(".pc.flip").forEach(x => x.classList.remove("flip")); c.classList.toggle("flip", on); c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); };
+    c.addEventListener("click", e => e.target.closest(".b button") ? openDetail(멤버[c.dataset.code], e) : flip());
+    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    c.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || c.classList.contains("flip")) return;
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.setProperty("--ry", x * 22 + "deg"); c.style.setProperty("--rx", -y * 16 + "deg");
+    });
+    c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
   });
+  $(".twinkle").innerHTML = Array.from({ length: 28 }, () => `<i style="--x:${Math.random() * 100}%;--y:${Math.random() * 100}%;--s:${.7 + Math.random() * 1.6}rem;--t:${1.8 + Math.random() * 3}s;--dl:${-Math.random() * 5}s">✦</i>`).join("");
 
-  /* 꽃가루 */
-  const cf = $("#confetti"), cx = cf.getContext("2d"); let bits = [], cw, ch;
-  const colors = ["#6fd3ff", "#ff8fc4", "#ffe07a", "#b79bff", "#ffffff"];
-  const fit = () => { const r = Math.min(devicePixelRatio, 2); cw = cf.width = cf.clientWidth * r; ch = cf.height = cf.clientHeight * r; };
-  const bit = (top) => ({ x: Math.random() * cw, y: top ? -20 : Math.random() * ch, s: 5 + Math.random() * 9, vy: 1 + Math.random() * 2.2, vx: Math.random() - .5, a: Math.random() * 6, va: (Math.random() - .5) * .2, c: colors[Math.random() * 5 | 0], star: Math.random() < .25 });
+  /* 파티클: 하트·별·꽃가루·방울. 마우스를 피하고, 누르면 터진다 */
+  const cf = $("#confetti"), cx = cf.getContext("2d"); let bits = [], pops = [], cw = 1, ch = 1, dpr = 1, heroOn = false, hx = -999, hy = -999;
+  const colors = ["#6fd3ff", "#ff8fc4", "#ffd34d", "#b79bff", "#5b8cff", "#35d98a", "#ff4f9a"];
+  const fit = () => { dpr = Math.min(devicePixelRatio || 1, 2); cw = cf.width = cf.clientWidth * dpr; ch = cf.height = cf.clientHeight * dpr; };
+  const kinds = ["heart", "star", "rib", "rib", "dot", "ring"];
+  const bit = top => { const k = kinds[Math.random() * kinds.length | 0], up = k === "heart" || k === "ring";
+    return { k, up, x: Math.random() * cw, y: top ? (up ? ch + 30 : -30) : Math.random() * ch, s: (k === "ring" ? 6 + Math.random() * 16 : 4 + Math.random() * 8) * dpr,
+      vy: (up ? -(.3 + Math.random() * .9) : .5 + Math.random() * 1.6) * dpr, vx: (Math.random() - .5) * .6 * dpr, a: Math.random() * 6.3, va: (Math.random() - .5) * .08, c: colors[Math.random() * colors.length | 0], o: .55 + Math.random() * .4 }; };
+  const shape = b => {
+    const s = b.s;
+    if (b.k === "heart") { cx.beginPath(); cx.moveTo(0, s * .35); cx.bezierCurveTo(-s * 1.1, -s * .35, -s * .55, -s * 1.15, 0, -s * .45); cx.bezierCurveTo(s * .55, -s * 1.15, s * 1.1, -s * .35, 0, s * .35); cx.fill(); }
+    else if (b.k === "star") { cx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .38 : s; cx.lineTo(Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r); } cx.fill(); }
+    else if (b.k === "dot") { cx.beginPath(); cx.arc(0, 0, s * .45, 0, 6.3); cx.fill(); }
+    else if (b.k === "ring") { cx.lineWidth = 1.5 * dpr; cx.strokeStyle = "#fff"; cx.beginPath(); cx.arc(0, 0, s, 0, 6.3); cx.stroke(); cx.globalAlpha *= .25; cx.fillStyle = "#fff"; cx.fill(); }
+    else { const h = s * Math.abs(Math.cos(b.a * 2)) + 1; cx.fillRect(-s * .6, -h / 2, s * 1.2, h); }
+  };
   const rain = () => {
     cx.clearRect(0, 0, cw, ch);
     for (const b of bits) {
-      b.y += b.vy; b.x += b.vx + Math.sin(b.a) * .8; b.a += b.va;
-      if (b.y > ch + 20) Object.assign(b, bit(true));
-      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.globalAlpha = .85;
-      if (b.star) { cx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? b.s * .35 : b.s; cx.lineTo(Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r); } cx.fill(); }
-      else cx.fillRect(-b.s / 2, -b.s * Math.abs(Math.cos(b.a * 2)) / 2, b.s, b.s * Math.abs(Math.cos(b.a * 2)) + 1);
-      cx.restore();
+      const dx = b.x - hx, dy = b.y - hy, d2 = dx * dx + dy * dy, R = 130 * dpr;
+      if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5 * dpr; b.x += dx / d * f; b.y += dy / d * f; }
+      b.y += b.vy; b.x += b.vx + Math.sin(b.a) * .7 * dpr; b.a += b.va;
+      if (b.y > ch + 40 || b.y < -40) Object.assign(b, bit(true));
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.k === "heart" ? Math.sin(b.a) * .4 : b.a); cx.fillStyle = b.c; cx.globalAlpha = b.o; shape(b); cx.restore();
     }
+    for (const b of pops) {
+      b.x += b.vx; b.y += b.vy; b.vy += .18 * dpr; b.a += b.va; b.life -= .016;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillStyle = b.c; cx.globalAlpha = Math.max(0, b.life); shape(b); cx.restore();
+    }
+    pops = pops.filter(b => b.life > 0);
     if (heroOn) requestAnimationFrame(rain);
   };
-  let heroOn = false;
-  if (!calm) new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; if (heroOn && !was) { fit(); if (!bits.length) bits = Array.from({ length: innerWidth < 700 ? 50 : 110 }, () => bit()); rain(); } }).observe($("#hero"));
+  const popAt = (x, y, n = 26) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = (2 + Math.random() * 7) * dpr; pops.push({ k: ["heart", "star", "rib"][i % 3], x: x * dpr, y: y * dpr, s: (4 + Math.random() * 7) * dpr, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3 * dpr, a, va: (Math.random() - .5) * .3, c: colors[i % colors.length], life: 1 }); } };
+  if (!calm) {
+    new IntersectionObserver(([e]) => { const was = heroOn; heroOn = e.isIntersecting; if (heroOn && !was) { fit(); if (!bits.length) bits = Array.from({ length: innerWidth < 700 ? 80 : 170 }, () => bit()); rain(); } }).observe($("#hero"));
+    $("#hero").addEventListener("pointermove", e => { const r = cf.getBoundingClientRect(); hx = (e.clientX - r.left) * dpr; hy = (e.clientY - r.top) * dpr; });
+    $("#hero").addEventListener("pointerleave", () => { hx = hy = -999; });
+    $("#hero").addEventListener("pointerdown", e => { const r = cf.getBoundingClientRect(); popAt(e.clientX - r.left, e.clientY - r.top); });
+  }
   addEventListener("resize", fit);
 
   /* ── 성적표 ── */
@@ -103,7 +134,7 @@
     $(".en", dt).textContent = m.영문; $("h3", dt).textContent = m.이름;
     $(".pos", dt).textContent = `${m.자리} · ${m.나이}세 · ${m.출신}`;
     $(".bio", dt).textContent = m.소개;
-    $("dl", dt).innerHTML = [["STRENGTH", m.강점], ["WEAKNESS", m.결함], ["AT HOME", m.숙소]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+    $("dl", dt).innerHTML = [[D.프로필항목[0], m.강점], [D.프로필항목[1], m.결함], [D.프로필항목[2], m.숙소]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
     $(".thumbs", dt).innerHTML = m.갤러리.map(([n, l]) => `<button type="button" data-n="${n}" title="${l}">${img(m.코드 + "_" + n)}</button>`).join("");
     $$(".thumbs button", dt).forEach((b, i) => b.addEventListener("click", () => show(m, m.갤러리[i][0], m.갤러리[i][1])));
     dt.classList.remove("out"); dt.hidden = false; dt.scrollTop = 0; document.body.style.overflow = "hidden";
@@ -116,24 +147,43 @@
   $(".x", dt).addEventListener("click", closeDetail);
   addEventListener("keydown", e => e.key === "Escape" && closeDetail());
 
-  /* ── 보블 ── */
-  const B = D.보블, chat = $(".chat"), phone = $(".phone"); let run = 0, bobSeen = false;
-  $(".phone .brand").textContent = B.상표; $(".phone .top em").textContent = B.구독;
-  $(".floaters").innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--x:${Math.random() * 100}%;--s:${1.5 + Math.random() * 6}rem;--t:${9 + Math.random() * 12}s;--dl:${-Math.random() * 20}s;--w:${(Math.random() - .5) * 200}px"></i>`).join("");
+  /* ── 멤버 관리 ── */
+  const M = D.관리, chat = $(".chat"), phone = $(".phone"); let run = 0, bobSeen = false;
+  const condColor = { 최상: "#22c55e", 양호: "#3b9dff", 피곤: "#f59e0b", 한계: "#ef4444" };
+  $(".floaters").innerHTML = Array.from({ length: 16 }, () => `<i style="--x:${Math.random() * 100}%;--s:${1.5 + Math.random() * 6}rem;--t:${9 + Math.random() * 12}s;--dl:${-Math.random() * 20}s;--w:${(Math.random() - .5) * 200}px"></i>`).join("");
   $(".pick").innerHTML = D.멤버.map(m => `<button type="button" data-code="${m.코드}" style="--c:${m.색}">${img(m.코드 + "_2")}${m.이름.slice(-2)}</button>`).join("");
   const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
-  async function talk(code) {
-    const m = 멤버[code], id = ++run, av = img(code + "_2");
-    $$(".pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.code === code));
-    phone.style.setProperty("--c", m.색); $(".phone .who").textContent = m.이름.slice(-2); chat.innerHTML = "";
-    const now = new Date(); let min = now.getHours() * 60 + now.getMinutes() - B.대화[code].length;
-    for (const line of B.대화[code]) {
-      const row = el("div", `${av}<p><span class="dots"><i></i><i></i><i></i></span></p>`, "msg"); chat.append(row);
-      await wait(600 + line.length * 28); if (id !== run) return;
-      min++; $("p", row).textContent = line;
-      row.append(el("time", `${String((min / 60 | 0) % 24).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`));
-      await wait(420); if (id !== run) return;
+  const clock = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  const lock = on => $$(".acts button").forEach(b => b.disabled = on);
+  const trim = () => { while (chat.children.length > 8) chat.firstChild.remove(); };
+  const setCond = (v, pop) => { const c = $(".cond"); c.textContent = "컨디션 " + v; c.style.setProperty("--k", condColor[v] || "#3b9dff"); if (pop) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } };
+  const setMind = t => { const m = $(".mind"); $("p", m).textContent = t; m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap"); };
+  const say = async (id, code, lines) => {
+    for (const line of lines) {
+      const row = el("div", `${img(code + "_2")}<p><span class="dots"><i></i><i></i><i></i></span></p>`, "msg"); chat.append(row); trim();
+      await wait(550 + line.length * 26); if (id !== run) return false;
+      $("p", row).textContent = line; row.append(el("time", clock()));
+      await wait(380); if (id !== run) return false;
     }
+    return true;
+  };
+  async function talk(code) {
+    const m = 멤버[code], s = M.멤버[code], id = ++run;
+    $$(".pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.code === code));
+    phone.style.setProperty("--c", m.색); $(".phone .av").innerHTML = img(code + "_2"); $(".phone .who").textContent = m.이름;
+    $(".hearts").innerHTML = "♥".repeat(s.하트) + "♡".repeat(5 - s.하트) + `<small>${M.관계[s.하트]}</small>`;
+    setCond(s.컨디션); setMind(s.속마음); chat.innerHTML = "";
+    $(".acts").innerHTML = s.할일.map((a, i) => `<button type="button" data-i="${i}">${a.이름}</button>`).join("");
+    $$(".acts button").forEach(b => b.addEventListener("click", () => act(code, +b.dataset.i)));
+    lock(true); if (await say(id, code, s.첫마디)) lock(false);
+  }
+  async function act(code, i) {
+    const a = M.멤버[code].할일[i], id = run; lock(true);
+    chat.append(el("div", `<p>${a.보냄}</p>`, "msg me")); trim();
+    await wait(650); if (id !== run) return;
+    if (!await say(id, code, a.답)) return;
+    setCond(a.컨디션, true); await wait(300); if (id !== run) return;
+    setMind(a.속마음); lock(false);
   }
   $$(".pick button").forEach(b => b.addEventListener("click", () => talk(b.dataset.code)));
 
@@ -156,7 +206,7 @@
 
   /* ── 직캠 ── */
   const F = D.직캠, views = $(".views"); let cur = 0, vcount = F.영상.map(v => v.조회);
-  $(".meta .brand").textContent = F.상표;
+  $(".meta .brand").textContent = F.상표; $(".meta .ch").textContent = F.채널;
   $(".list").innerHTML = F.영상.map((v, i) => `<li data-i="${i}"><div class="th">${img(v.그림)}<span>${v.길이}</span></div><div><b>${v.제목}</b><small>조회수 <i>${v.조회}</i>회</small></div></li>`).join("");
   const play = i => {
     cur = i; const v = F.영상[i], im = $(".screen img");
@@ -186,7 +236,7 @@
   addEventListener("pointerup", () => { dragX = null; row.classList.remove("drag"); });
 
   /* ── 책상 ── */
-  $(".ladder").innerHTML = D.자리.map((s, i) => `<li style="--n:${i + 1}">${s}</li>`).join("");
+  $(".ladder").innerHTML = D.자리.map((s, i) => `<li style="--n:${i + 1}"${i ? "" : ` data-now="${D.지금자리}"`}>${s}</li>`).join("");
   const work = D.일거리.map(w => `<span>${w}</span>`).join("");
   $$(".work div").forEach((d, i) => d.innerHTML = (i ? D.일거리.slice().reverse().map(w => `<span>${w}</span>`).join("") : work).repeat(4));
   $(".starts").innerHTML = D.시작.map((s, i) => `<li class="rv" style="--d:${i * .1}s"><small>START 0${i + 1}</small><b>${s.이름}</b><p>${s.글}</p></li>`).join("");
@@ -194,7 +244,7 @@
   간판(ent);
 
   /* ── 스크롤 등장 ── */
-  $$(".head .kick,.head .note,.switch,.pick,.phone,.ig,.tube,.cta").forEach(e => e.classList.add("rv"));
+  $$(".head .kick,.head .note,.switch,.pick,.phone,.ig,.tube,.cta,.sub").forEach(e => e.classList.add("rv"));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const t = e.target; t.classList.add("in"); io.unobserve(t);
     $$("[data-n]", t).concat(t.matches("[data-n]") ? [t] : []).forEach(n => countUp(n, +n.dataset.n));
@@ -247,6 +297,7 @@
   const open = () => {
     gate.classList.add("open"); $("#flash").classList.add("on"); document.body.classList.remove("locked"); document.body.classList.add("in");
     setTimeout(() => { seaOn = false; gate.remove(); }, 1500);
+    setTimeout(() => deck.classList.add("dealt"), 2400);
   };
   let started = false;
   const start = () => {
