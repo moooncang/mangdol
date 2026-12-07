@@ -1,0 +1,15 @@
+{
+  "image": {
+    "tool": "image_gen (built-in)",
+    "file": "lightstick.webp",
+    "prompt": "Use case: product-mockup. Asset type: a single transparent-background sprite of an idol concert light stick, to be repeated at varying sizes in the dark audience of an anime idol website. Create ONE premium small concert fan lightstick, upright and centered, nearly front-on with a subtle three-quarter view for depth. A compact clear spherical acrylic head containing a luminous five-point star, a cool ice-blue/cyan inner glow, slim pearl-white cylindrical handle with a small restrained silver collar and one tiny button. Clean, polished stylized 3D product rendering with smooth surfaces and attractive luminous glass, crisp silhouette readable when reduced to 30-100 pixels tall. Full object from globe to handle tip, no cropping. Height to width roughly 3.2:1. Keep the star globe modest and the handle long enough to clearly read as an actual fan lightstick. Soft self-illumination only, controlled highlights and very restrained translucent glow immediately around the head; preserve transparent pixels around the entire object. Transparent alpha background. No environment, no floor, no cast shadow, no hands, no people, no text, no lettering, no logos, no watermark, no extra objects, no sparkles scattered around it, no background artwork."
+  },
+  "sound": {
+    "method": "Original procedural synthesis, no samples or music used",
+    "generator": "scripts/generate-concert-audio.py",
+    "files": [
+      "count-hit.wav",
+      "stage-open.wav"
+    ]
+  }
+}

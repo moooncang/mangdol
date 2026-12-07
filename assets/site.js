@@ -314,10 +314,12 @@
   addEventListener("pointerdown", e => burst(e.clientX, e.clientY));
 
   /* ── 입장 ── */
+  const concert = window.MangdolConcert, entryTimers = [];
   const gate = $("#gate"), sea = $("#sea"), sx = sea.getContext("2d"); let seaOn = true, surge = 0;
   const seaFit = () => { sea.width = innerWidth; sea.height = innerHeight; };
   seaFit(); addEventListener("resize", seaFit);
   (function wave(now) {
+    if (seaOn && concert?.drawCrowd(sx, now, surge)) { requestAnimationFrame(wave); return; }
     if (!seaOn) return; const w = sea.width, h = sea.height; sx.clearRect(0, 0, w, h); sx.globalCompositeOperation = "lighter";
     const rows = 13, t = now / 1000;
     for (let r = 0; r < rows; r++) {
@@ -332,19 +334,30 @@
     }
     requestAnimationFrame(wave);
   })(0);
+  let opened = false;
   const open = () => {
+    if (opened) return;
+    opened = true;
+    entryTimers.forEach(clearTimeout);
+    concert?.reveal();
     gate.classList.add("open"); $("#flash").classList.add("on"); document.body.classList.remove("locked"); document.body.classList.add("in");
     setTimeout(() => { seaOn = false; gate.remove(); }, 1500);
     stage(0);
     if (!calm) setTimeout(() => { auto = true; tabs[mi].classList.add("run"); }, 2400);
   };
   let started = false;
-  const start = () => {
+  const start = async () => {
     if (started) return; started = true;
+    await concert?.unlock();
+    if (opened) return;
     if (calm) return open();
     gate.classList.add("counting"); surge = 1; const cnt = $("#count");
-    D.입장.박자.forEach((n, i) => setTimeout(() => { cnt.style.setProperty("--c", D.멤버[i % 4].색); cnt.innerHTML = `<span>${n}</span>`; }, i * 430));
-    setTimeout(() => { cnt.innerHTML = ""; open(); }, D.입장.박자.length * 430 + 80);
+    D.입장.박자.forEach((n, i) => entryTimers.push(setTimeout(() => {
+      const color = D.멤버[i % 4].색;
+      cnt.style.setProperty("--c", color); cnt.innerHTML = `<span>${n}</span>`;
+      concert?.beat(i, color);
+    }, i * 430)));
+    entryTimers.push(setTimeout(() => { cnt.innerHTML = ""; open(); }, D.입장.박자.length * 430 + 80));
   };
   $("#enter").addEventListener("click", start);
   $("#skip").addEventListener("click", () => { started = true; open(); });

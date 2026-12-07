@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v=5-restore">
+<link rel="stylesheet" href="assets/concert.css?v=1">
+<link rel="preload" as="image" href="assets/concert/lightstick.webp">
 </head>
 <body class="locked">
 <!-- 글과 그림은 assets/data.js에서 읽어 assets/site.js가 채운다. 이 파일은 뼈대만 둔다.
@@ -26,8 +28,12 @@
   </button>
   <div id="count" aria-hidden="true"></div>
   <div id="flash" aria-hidden="true"></div>
+  <button id="concert-sound" type="button" aria-label="효과음 끄기" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="audible" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="muted" d="m16 9 5 6m0-6-5 6"/></svg>
+  </button>
   <button id="skip" type="button">건너뛰기</button>
 </div>
+<div id="concert-waves" aria-hidden="true"></div>
 
 <div id="bar" aria-hidden="true"></div>
 <div id="cursor" aria-hidden="true"></div>
@@ -202,6 +208,7 @@
 </div>
 
 <script src="assets/data.js?v=3b"></script>
-<script src="assets/site.js?v=5-restore"></script>
+<script src="assets/concert.js?v=1"></script>
+<script src="assets/site.js?v=6-concert"></script>
 </body>
 </html>
